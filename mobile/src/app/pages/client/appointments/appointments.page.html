@@ -1,0 +1,43 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar><ion-title>Mis citas</ion-title></ion-toolbar>
+  <ion-toolbar style="padding: 0 12px">
+    <ion-segment [(ngModel)]="tab">
+      <ion-segment-button value="upcoming">Próximas</ion-segment-button>
+      <ion-segment-button value="history">Historial</ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="load($event)"><ion-refresher-content></ion-refresher-content></ion-refresher>
+  <div style="max-width: 560px; margin: 0 auto">
+    @for (a of list; track a.id) {
+      <div class="card">
+        <div class="row">
+          <div class="icon-box" [style.background]="(a.staff_color || '#4F46E5') + '1f'" [style.color]="a.staff_color"><ion-icon [name]="a.icon || 'sparkles-outline'"></ion-icon></div>
+          <div class="grow">
+            <b>{{ a.service_name }}</b>
+            <p class="small muted">con {{ a.staff_name || 'nuestro equipo' }}</p>
+          </div>
+          <span class="badge {{ a.status }}">{{ a.status | statusLabel }}</span>
+        </div>
+        <div class="row between mt-16 small" style="background:#f8fafc; padding: 10px 12px; border-radius: 12px">
+          <span><ion-icon name="calendar-outline"></ion-icon> {{ a.start_at | sqlDate | date: "EEE d 'de' MMM" }}</span>
+          <span><ion-icon name="time-outline"></ion-icon> {{ a.start_at | sqlDate | date: 'HH:mm' }}</span>
+          <b>{{ a.price | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</b>
+        </div>
+        @if (tab === 'upcoming' && (a.status === 'pending' || a.status === 'confirmed')) {
+          <ion-button fill="clear" color="danger" size="small" expand="block" class="mt-8" (click)="cancel(a)">Cancelar cita</ion-button>
+        }
+      </div>
+    } @empty {
+      @if (!loading) {
+        <div class="empty">
+          <ion-icon name="calendar-clear-outline"></ion-icon>
+          <h3>{{ tab === 'upcoming' ? 'No tienes citas próximas' : 'Sin historial' }}</h3>
+          @if (tab === 'upcoming') { <ion-button class="mt-16" routerLink="/app/agendar">Agendar ahora</ion-button> }
+        </div>
+      }
+    }
+  </div>
+</ion-content>

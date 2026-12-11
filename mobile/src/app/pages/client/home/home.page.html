@@ -1,0 +1,96 @@
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="load($event)"><ion-refresher-content></ion-refresher-content></ion-refresher>
+
+  <div class="hero" style="padding-top: calc(env(safe-area-inset-top) + 18px)">
+    <div class="row between" style="position:relative; z-index:1">
+      <div class="row">
+        @if (auth.tenant()?.logo_url) {
+          <img class="brand-logo" style="width:48px;height:48px;border-radius:15px" [src]="auth.tenant()?.logo_url" alt="logo" />
+        } @else {
+          <div class="avatar" style="background: rgba(255,255,255,.2)">{{ auth.tenant()?.name | initials }}</div>
+        }
+        <div>
+          <p class="small">Hola, {{ auth.user()?.name?.split(' ')?.[0] }} 👋</p>
+          <h2 style="font-size: 20px">{{ auth.tenant()?.name }}</h2>
+        </div>
+      </div>
+      <ion-button fill="clear" style="--color:#fff" (click)="menu()"><ion-icon slot="icon-only" name="person-circle-outline" style="font-size:30px"></ion-icon></ion-button>
+    </div>
+  </div>
+
+  <div class="hero-overlap" style="max-width: 560px; margin: -52px auto 0">
+    <!-- Membresía -->
+    @if (data?.membership; as m) {
+      <div class="member-card" [style.--plan-color]="m.plan_color" routerLink="/app/membresia">
+        <div class="row between" style="position:relative; z-index:1">
+          <span class="chip">MEMBRESÍA {{ m.plan_name | uppercase }}</span>
+          <ion-icon name="qr-code-outline" style="font-size: 22px"></ion-icon>
+        </div>
+        <div style="position:relative; z-index:1">
+          <div class="plan">{{ m.days_left }} días restantes</div>
+          <p class="small" style="opacity:.85">Vigente hasta el {{ m.end_date | sqlDate | date: "d 'de' MMMM" }}</p>
+        </div>
+        <div class="meta">
+          <div>Visitas<b>{{ m.visits_used }}{{ m.visits_included ? ' / ' + m.visits_included : ' · ∞' }}</b></div>
+          <div>Descuento<b>{{ m.discount_percent }}%</b></div>
+          <div>Puntos<b>⭐ {{ data.user.points }}</b></div>
+        </div>
+      </div>
+    } @else if (data) {
+      <div class="member-card empty" routerLink="/app/membresia">
+        <span class="chip" style="align-self:flex-start; position:relative; z-index:1">SIN MEMBRESÍA ACTIVA</span>
+        <div style="position:relative; z-index:1">
+          <div class="plan">Conoce nuestros planes</div>
+          <p class="small" style="opacity:.8">Ahorra en servicios y acumula más puntos</p>
+        </div>
+        <div class="meta"><div>Puntos<b>⭐ {{ data.user.points }}</b></div></div>
+      </div>
+    } @else {
+      <ion-skeleton-text animated style="height: 190px; border-radius: 24px"></ion-skeleton-text>
+    }
+
+    <!-- Acciones rápidas -->
+    <div class="quick mt-16">
+      <div class="q" (click)="book()"><div class="icon-box"><ion-icon name="add-circle-outline"></ion-icon></div><span>Agendar</span></div>
+      <div class="q" routerLink="/app/citas"><div class="icon-box"><ion-icon name="calendar-outline"></ion-icon></div><span>Mis citas</span></div>
+      <div class="q" routerLink="/app/membresia"><div class="icon-box"><ion-icon name="trophy-outline"></ion-icon></div><span>Puntos</span></div>
+      <div class="q" routerLink="/app/avisos"><div class="icon-box"><ion-icon name="notifications-outline"></ion-icon></div><span>Avisos @if (data?.unread) {({{ data.unread }})}</span></div>
+    </div>
+
+    <!-- Próxima cita -->
+    <div class="section-title">Tu próxima cita <a routerLink="/app/citas">Ver todas</a></div>
+    @if (data?.next; as n) {
+      <div class="card row">
+        <div class="date-box">
+          <b>{{ n.start_at | sqlDate | date: 'd' }}</b>
+          <span>{{ n.start_at | sqlDate | date: 'MMM' }}</span>
+        </div>
+        <div class="grow">
+          <b>{{ n.service_name }}</b>
+          <p class="small muted">{{ n.start_at | sqlDate | date: "EEEE · HH:mm" }} · {{ n.staff_name || 'Por asignar' }}</p>
+        </div>
+        <span class="badge {{ n.status }}">{{ n.status | statusLabel }}</span>
+      </div>
+    } @else if (data) {
+      <div class="card row clickable" (click)="book()">
+        <div class="icon-box"><ion-icon name="calendar-clear-outline"></ion-icon></div>
+        <div class="grow"><b>No tienes citas próximas</b><p class="small muted">Agenda en segundos con tu profesional favorito</p></div>
+        <ion-icon name="chevron-forward" color="medium"></ion-icon>
+      </div>
+    }
+
+    <!-- Servicios -->
+    <div class="section-title">Servicios</div>
+    <div class="services">
+      @for (s of data?.services; track s.id) {
+        <div class="card clickable svc" (click)="book(s.id)">
+          <div class="icon-box"><ion-icon [name]="s.icon || 'sparkles-outline'"></ion-icon></div>
+          <b class="mt-8">{{ s.name }}</b>
+          <p class="xs muted">{{ s.duration_min }} min</p>
+          <p class="bold mt-8" style="color: var(--ion-color-primary)">{{ s.price | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</p>
+        </div>
+      }
+    </div>
+    <div style="height: 24px"></div>
+  </div>
+</ion-content>

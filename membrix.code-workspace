@@ -1,0 +1,10 @@
+{
+  "folders": [
+    { "name": "📱 App Ionic + Angular", "path": "mobile" },
+    { "name": "☁️ API Node + Express", "path": "backend" },
+    { "name": "🗄️ Base de datos", "path": "database" }
+  ],
+  "settings": {
+    "files.exclude": { "**/node_modules": true, "**/.angular": true, "**/www": true }
+  }
+}

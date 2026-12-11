@@ -1,0 +1,45 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/"></ion-back-button></ion-buttons>
+    <ion-title>Encuentra tu negocio</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar [(ngModel)]="q" (ionInput)="onSearch()" placeholder="Gimnasio, spa, barbería..." [debounce]="0"></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="wrap-page" style="max-width: 640px">
+    @if (loading) {
+      @for (i of [1,2,3]; track i) {
+        <div class="card row"><ion-skeleton-text animated style="width:56px;height:56px;border-radius:18px"></ion-skeleton-text>
+          <div class="grow"><ion-skeleton-text animated style="width:60%"></ion-skeleton-text><ion-skeleton-text animated style="width:90%"></ion-skeleton-text></div></div>
+      }
+    } @else {
+      @for (t of tenants; track t.id) {
+        <div class="card clickable biz" (click)="open(t)" [style.--c1]="t.primary_color" [style.--c2]="t.secondary_color">
+          <div class="row">
+            @if (t.logo_url) {
+              <img class="brand-logo" [src]="t.logo_url" alt="logo" />
+            } @else {
+              <div class="avatar lg" [style.background]="'linear-gradient(135deg,' + t.primary_color + ',' + t.secondary_color + ')'">{{ t.name | initials }}</div>
+            }
+            <div class="grow">
+              <span class="badge neutral">{{ t.category }}</span>
+              <h3 class="mt-8" style="font-size:17px">{{ t.name }}</h3>
+              <p class="muted small">{{ t.description || 'Agenda tus citas en línea' }}</p>
+              @if (t.address) { <p class="xs muted mt-8"><ion-icon name="location-outline"></ion-icon> {{ t.address }}</p> }
+            </div>
+            <ion-icon name="chevron-forward" color="medium"></ion-icon>
+          </div>
+        </div>
+      } @empty {
+        <div class="empty">
+          <ion-icon name="search-outline"></ion-icon>
+          <h3>Sin resultados</h3>
+          <p>Prueba con otro nombre o pide a tu negocio que se registre en Membrix.</p>
+        </div>
+      }
+    }
+  </div>
+</ion-content>

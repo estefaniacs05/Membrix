@@ -1,0 +1,95 @@
+<ion-content [fullscreen]="true">
+  <div class="hero" style="padding-top: calc(env(safe-area-inset-top) + 12px)">
+    <ion-buttons>
+      <ion-back-button defaultHref="/negocios" style="--color:#fff"></ion-back-button>
+    </ion-buttons>
+    @if (tenant) {
+      <div class="row mt-16" style="position:relative; z-index:1">
+        @if (tenant.logo_url) {
+          <img class="brand-logo" [src]="tenant.logo_url" alt="logo" />
+        } @else {
+          <div class="avatar lg" style="background: rgba(255,255,255,.2)">{{ tenant.name | initials }}</div>
+        }
+        <div class="grow">
+          <p class="xs bold" style="opacity:.8; text-transform:uppercase; letter-spacing:.08em">{{ tenant.category }}</p>
+          <h1>{{ tenant.name }}</h1>
+        </div>
+      </div>
+      <p class="mt-8 small" style="position:relative; z-index:1">{{ tenant.description }}</p>
+    }
+  </div>
+
+  <div class="hero-overlap" style="max-width: 480px; margin-left:auto; margin-right:auto">
+    <div class="card" style="padding: 18px">
+      <ion-segment [(ngModel)]="mode">
+        <ion-segment-button value="login">Iniciar sesión</ion-segment-button>
+        <ion-segment-button value="register">Crear cuenta</ion-segment-button>
+      </ion-segment>
+
+      <form (ngSubmit)="submit()">
+        @if (mode === 'login') {
+          <div class="field">
+            <label>Correo electrónico</label>
+            <ion-input type="email" name="le" [(ngModel)]="login.email" placeholder="tu@correo.com"></ion-input>
+          </div>
+          <div class="field">
+            <label>Contraseña</label>
+            <ion-input type="password" name="lp" [(ngModel)]="login.password" placeholder="••••••••"></ion-input>
+          </div>
+        } @else {
+          <div class="field">
+            <label>Nombre completo *</label>
+            <ion-input name="rn" [(ngModel)]="reg.name"></ion-input>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Correo *</label>
+              <ion-input type="email" name="re" [(ngModel)]="reg.email"></ion-input>
+            </div>
+            <div class="field">
+              <label>Teléfono</label>
+              <ion-input type="tel" name="rp" [(ngModel)]="reg.phone"></ion-input>
+            </div>
+          </div>
+          <div class="field">
+            <label>Contraseña *</label>
+            <ion-input type="password" name="rpw" [(ngModel)]="reg.password" placeholder="Mínimo 8, letras y números"></ion-input>
+          </div>
+        }
+        <ion-button class="big mt-24" expand="block" type="submit" [disabled]="loading">
+          @if (loading) { <ion-spinner name="crescent"></ion-spinner> } @else { {{ mode === 'login' ? 'Entrar' : 'Crear mi cuenta' }} }
+        </ion-button>
+      </form>
+
+      @if (mode === 'login' && tenant?.slug === 'titan-gym') {
+        <div class="demo-box mt-16" (click)="fillDemo()"><b>Demo:</b> cliente&#64;demo.com · Cliente123*</div>
+      }
+    </div>
+
+    @if (services.length) {
+      <div class="section-title">Servicios</div>
+      <div class="card">
+        @for (s of services; track s.id) {
+          <div class="list-item">
+            <div class="icon-box"><ion-icon [name]="s.icon || 'sparkles-outline'"></ion-icon></div>
+            <div class="grow"><div class="title">{{ s.name }}</div><div class="sub">{{ s.duration_min }} min</div></div>
+            <b>{{ s.price | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</b>
+          </div>
+        }
+      </div>
+    }
+
+    @if (plans.length) {
+      <div class="section-title">Membresías</div>
+      <div style="display:flex; gap:12px; overflow-x:auto; padding-bottom: 24px">
+        @for (p of plans; track p.id) {
+          <div class="card" style="min-width: 200px" [style.border-top]="'4px solid ' + p.color">
+            <b>{{ p.name }}</b>
+            <h2 class="mt-8">{{ p.price | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</h2>
+            <p class="xs muted">por {{ p.duration_days }} días</p>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</ion-content>

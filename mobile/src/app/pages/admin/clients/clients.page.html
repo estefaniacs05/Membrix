@@ -1,0 +1,59 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>Clientes</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="modalOpen = true"><ion-icon slot="start" name="person-add-outline"></ion-icon>Nuevo</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar [(ngModel)]="q" (ionInput)="onSearch()" placeholder="Buscar por nombre, correo o teléfono"></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="load($event)"><ion-refresher-content></ion-refresher-content></ion-refresher>
+  <div class="wrap-page">
+    <p class="small muted mb-8">{{ clients.length }} cliente(s)</p>
+    <div class="card">
+      @for (c of clients; track c.id) {
+        <div class="list-item" style="cursor:pointer" (click)="open(c)">
+          <div class="avatar">{{ c.name | initials }}</div>
+          <div class="grow">
+            <div class="title">{{ c.name }}</div>
+            <div class="sub">{{ c.email }}{{ c.phone ? ' · ' + c.phone : '' }}</div>
+          </div>
+          <div class="ion-text-end">
+            @if (c.plan_name) {
+              <span class="badge active">{{ c.plan_name }}</span>
+              <p class="xs muted mt-8">{{ c.days_left }} días restantes</p>
+            } @else {
+              <span class="badge expired">Sin membresía</span>
+            }
+            <p class="xs bold mt-8" style="color: var(--ion-color-tertiary-shade)">⭐ {{ c.points }} pts</p>
+          </div>
+        </div>
+      } @empty {
+        @if (!loading) {
+          <div class="empty"><ion-icon name="people-outline"></ion-icon><h3>Aún no hay clientes</h3><p>Tus clientes aparecen aquí cuando se registran desde la app.</p></div>
+        }
+      }
+    </div>
+  </div>
+
+  <ion-modal [isOpen]="modalOpen" (didDismiss)="modalOpen = false" [initialBreakpoint]="1" [breakpoints]="[0, 1]">
+    <ng-template>
+      <ion-header class="ion-no-border"><ion-toolbar><ion-title>Nuevo cliente</ion-title>
+        <ion-buttons slot="end"><ion-button (click)="modalOpen = false">Cerrar</ion-button></ion-buttons></ion-toolbar></ion-header>
+      <ion-content class="ion-padding">
+        <div class="form-card">
+          <div class="field"><label>Nombre completo *</label><ion-input [(ngModel)]="form.name"></ion-input></div>
+          <div class="field"><label>Correo *</label><ion-input type="email" [(ngModel)]="form.email"></ion-input></div>
+          <div class="field"><label>Teléfono</label><ion-input type="tel" [(ngModel)]="form.phone"></ion-input></div>
+          <p class="hint mt-16 xs muted">Se generará una contraseña temporal que el cliente podrá usar en la app.</p>
+        </div>
+        <ion-button class="big" expand="block" (click)="save()">Registrar cliente</ion-button>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

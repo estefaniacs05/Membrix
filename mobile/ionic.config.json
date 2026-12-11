@@ -1,0 +1,7 @@
+{
+  "name": "Membrix",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

@@ -1,0 +1,47 @@
+<ion-content class="auth-bg" [fullscreen]="true">
+  <div class="welcome">
+    <header class="brand">
+      <div class="logo-mark">M</div>
+      <div>
+        <h2>Membrix</h2>
+        <p class="muted small">Membresías y citas para tu negocio</p>
+      </div>
+    </header>
+
+    <section class="headline">
+      <h1>Tu negocio,<br /><span>tu propia app.</span></h1>
+      <p class="muted">Crea la app de tu gimnasio, spa, estudio o consultorio en minutos. Tus clientes agendan, consultan su membresía y reciben notificaciones al instante.</p>
+    </section>
+
+    <section class="choices">
+      <a class="choice owner" routerLink="/owner/login">
+        <div class="ico"><ion-icon name="storefront"></ion-icon></div>
+        <div class="grow">
+          <h3>Soy dueño de un negocio</h3>
+          <p>Administra tu marca, agenda, personal y membresías</p>
+        </div>
+        <ion-icon name="chevron-forward" class="arrow"></ion-icon>
+      </a>
+      <a class="choice client" routerLink="/negocios">
+        <div class="ico"><ion-icon name="person"></ion-icon></div>
+        <div class="grow">
+          <h3>Soy cliente</h3>
+          <p>Busca tu negocio, agenda citas y consulta tu membresía</p>
+        </div>
+        <ion-icon name="chevron-forward" class="arrow"></ion-icon>
+      </a>
+    </section>
+
+    <section class="features">
+      @for (f of features; track f.title) {
+        <div class="feature">
+          <ion-icon [name]="f.icon"></ion-icon>
+          <b>{{ f.title }}</b>
+          <span>{{ f.text }}</span>
+        </div>
+      }
+    </section>
+
+    <p class="foot muted xs">SaaS Multi-Tenant · Seguridad JWT · Nube en tiempo real</p>
+  </div>
+</ion-content>

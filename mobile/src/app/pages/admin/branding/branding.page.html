@@ -1,0 +1,102 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>Mi marca</ion-title>
+    <ion-buttons slot="end"><ion-button (click)="save()" [disabled]="saving" strong>Guardar</ion-button></ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="wrap-page">
+    <ion-grid class="ion-no-padding">
+      <ion-row>
+        <!-- Formulario -->
+        <ion-col size="12" sizeLg="7" style="padding-right: 8px">
+          <div class="form-card">
+            <p class="bold mt-16">Identidad</p>
+            <div class="row mt-16">
+              @if (form.logo_url) {
+                <img class="brand-logo" style="width:72px;height:72px" [src]="form.logo_url" alt="logo" />
+              } @else {
+                <div class="avatar lg" style="width:72px;height:72px">{{ form.name | initials }}</div>
+              }
+              <div class="grow">
+                <label class="bold small">Logotipo</label>
+                <p class="xs muted">PNG, JPG, WEBP o SVG · máx. 2 MB</p>
+                <ion-button size="small" fill="outline" class="mt-8" (click)="file.click()" [disabled]="uploading">
+                  <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>{{ uploading ? 'Subiendo...' : 'Subir imagen' }}
+                </ion-button>
+                <input #file type="file" accept="image/*" hidden (change)="upload($event)" />
+              </div>
+            </div>
+            <div class="field"><label>Nombre comercial</label><ion-input [(ngModel)]="form.name"></ion-input></div>
+            <div class="grid-2">
+              <div class="field"><label>Giro</label><ion-input [(ngModel)]="form.category"></ion-input></div>
+              <div class="field"><label>Teléfono</label><ion-input [(ngModel)]="form.phone"></ion-input></div>
+            </div>
+            <div class="field"><label>Descripción</label><ion-textarea [(ngModel)]="form.description" [autoGrow]="true" placeholder="Lo que hace especial a tu negocio"></ion-textarea></div>
+            <div class="field"><label>Dirección</label><ion-input [(ngModel)]="form.address"></ion-input></div>
+            <div class="field"><label>Correo de contacto</label><ion-input type="email" [(ngModel)]="form.email"></ion-input></div>
+          </div>
+
+          <div class="form-card">
+            <p class="bold mt-16">Paleta de colores corporativos</p>
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 8px" class="mt-16">
+              @for (p of presets; track p.name) {
+                <div class="option" style="margin:0; padding:10px; flex-direction:column; gap:6px" (click)="usePreset(p)"
+                  [class.selected]="form.primary_color?.toLowerCase() === p.p.toLowerCase()">
+                  <div style="display:flex; width:100%; height: 26px; border-radius: 8px; overflow:hidden">
+                    <div style="flex:2" [style.background]="p.p"></div><div style="flex:1" [style.background]="p.s"></div><div style="flex:.6" [style.background]="p.a"></div>
+                  </div>
+                  <span class="xs bold">{{ p.name }}</span>
+                </div>
+              }
+            </div>
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px">
+              <div class="field"><label>Principal</label><input type="color" class="color-input" [(ngModel)]="form.primary_color" (input)="preview()" /></div>
+              <div class="field"><label>Secundario</label><input type="color" class="color-input" [(ngModel)]="form.secondary_color" (input)="preview()" /></div>
+              <div class="field"><label>Acento</label><input type="color" class="color-input" [(ngModel)]="form.accent_color" (input)="preview()" /></div>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <div class="row between mt-16">
+              <div class="grow">
+                <b>Confirmar citas automáticamente</b>
+                <p class="xs muted">Si lo desactivas, cada cita llegará como pendiente y la confirmarás desde la agenda.</p>
+              </div>
+              <ion-toggle [(ngModel)]="form.auto_confirm" aria-label="Auto confirmar"></ion-toggle>
+            </div>
+          </div>
+          <ion-button class="big" expand="block" (click)="save()" [disabled]="saving">Guardar cambios</ion-button>
+        </ion-col>
+
+        <!-- Vista previa de la app del cliente -->
+        <ion-col size="12" sizeLg="5" style="padding-left: 8px">
+          <div style="position: sticky; top: 10px">
+            <p class="section-title">Vista previa de tu app</p>
+            <div class="phone">
+              <div class="hero" style="border-radius: 0 0 26px 26px; padding: 22px 18px 60px">
+                <div class="row" style="position:relative; z-index:1">
+                  @if (form.logo_url) { <img class="brand-logo" style="width:44px;height:44px;border-radius:14px" [src]="form.logo_url" alt="" /> }
+                  @else { <div class="avatar" style="background: rgba(255,255,255,.2)">{{ form.name | initials }}</div> }
+                  <div><p class="xs" style="opacity:.8">Hola, Ana 👋</p><b>{{ form.name }}</b></div>
+                </div>
+              </div>
+              <div style="padding: 0 14px; margin-top: -44px; position:relative; z-index: 2">
+                <div class="member-card" style="min-height: 140px; padding: 16px">
+                  <span class="chip" style="align-self:flex-start; position:relative; z-index:1">MEMBRESÍA PRO</span>
+                  <div class="plan" style="font-size: 20px; position:relative; z-index:1">20 días restantes</div>
+                </div>
+                <div class="row mt-16" style="gap: 8px">
+                  <ion-button size="small" class="grow">Agendar cita</ion-button>
+                  <ion-button size="small" color="tertiary" class="grow">Mis puntos</ion-button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+</ion-content>

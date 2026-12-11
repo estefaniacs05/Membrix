@@ -1,0 +1,50 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>Promociones</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="wrap-page" style="max-width: 760px">
+    <div class="form-card">
+      <p class="bold mt-16">Nueva notificación push</p>
+      <div class="field"><label>Título</label><ion-input [(ngModel)]="form.title" [maxlength]="160" placeholder="Ej. ¡Promo de aniversario!"></ion-input></div>
+      <div class="field">
+        <label>Mensaje</label>
+        <ion-textarea [(ngModel)]="form.body" [maxlength]="500" [autoGrow]="true" rows="3" placeholder="Describe tu promoción"></ion-textarea>
+        <p class="hint ion-text-end">{{ form.body.length }}/500</p>
+      </div>
+
+      @if (form.title || form.body) {
+        <p class="xs bold muted mt-16">VISTA PREVIA</p>
+        <div class="row mt-8" style="background:#0f172a; color:#fff; padding:12px 14px; border-radius:16px">
+          <div class="icon-box" style="width:36px;height:36px;background: var(--mx-gradient); color:#fff"><ion-icon name="notifications"></ion-icon></div>
+          <div class="grow"><b class="small">{{ form.title }}</b><p class="xs" style="opacity:.8">{{ form.body }}</p></div>
+        </div>
+      }
+
+      <ion-button class="big mt-16" expand="block" (click)="send()" [disabled]="sending">
+        <ion-icon slot="start" name="paper-plane-outline"></ion-icon>Enviar a todos mis clientes
+      </ion-button>
+    </div>
+
+    <div class="section-title">Plantillas rápidas</div>
+    <div style="display:flex; gap:10px; overflow-x:auto; padding-bottom: 6px">
+      @for (t of templates; track t.title) {
+        <div class="card clickable" style="min-width: 230px" (click)="use(t)"><b class="small">{{ t.title }}</b><p class="xs muted mt-8">{{ t.body }}</p></div>
+      }
+    </div>
+
+    <div class="section-title">Historial</div>
+    <div class="card">
+      @for (p of history; track p.id) {
+        <div class="list-item">
+          <div class="icon-box"><ion-icon name="megaphone-outline"></ion-icon></div>
+          <div class="grow"><div class="title">{{ p.title }}</div><div class="sub">{{ p.body }}</div></div>
+          <div class="ion-text-end"><span class="badge completed">{{ p.sent_count }} enviados</span><p class="xs muted mt-8">{{ p.created_at | sqlDate | date: 'd MMM, HH:mm' }}</p></div>
+        </div>
+      } @empty { <div class="empty"><p>Aún no has enviado promociones</p></div> }
+    </div>
+  </div>
+</ion-content>

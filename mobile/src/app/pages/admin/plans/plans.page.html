@@ -1,0 +1,81 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>Planes de membresía</ion-title>
+    <ion-buttons slot="end"><ion-button (click)="edit()"><ion-icon slot="start" name="add"></ion-icon>Nuevo</ion-button></ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="wrap-page">
+    <ion-grid class="ion-no-padding">
+      <ion-row>
+        @for (p of plans; track p.id) {
+          <ion-col size="12" sizeMd="6" sizeXl="4" style="padding: 0 6px">
+            <div class="card plan-card" [style.--pc]="p.color">
+              <div class="row between">
+                <span class="badge" [style.background]="p.color + '1f'" [style.color]="p.color">{{ p.duration_days }} días</span>
+                <span class="xs muted">{{ p.active_members }} miembros activos</span>
+              </div>
+              <h2 class="mt-16">{{ p.name }}</h2>
+              <p class="small muted">{{ p.description }}</p>
+              <div class="mt-16"><span style="font-size: 30px; font-weight: 800">{{ p.price | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</span></div>
+              <div class="mt-16">
+                @for (b of benefits(p); track $index) {
+                  <p class="small" style="margin: 6px 0"><ion-icon name="checkmark-circle" [style.color]="p.color" style="vertical-align: -3px"></ion-icon> {{ b }}</p>
+                }
+              </div>
+              <div class="row mt-16 small muted" style="gap: 16px">
+                <span>🎟️ {{ p.visits_included ? p.visits_included + ' visitas' : 'Ilimitado' }}</span>
+                <span>💸 {{ p.discount_percent }}% desc.</span>
+                <span>⭐ x{{ p.points_multiplier }}</span>
+              </div>
+              <div class="row mt-16">
+                <ion-button class="grow" fill="outline" size="small" (click)="edit(p)"><ion-icon slot="start" name="create-outline"></ion-icon>Editar</ion-button>
+                <ion-button fill="clear" color="danger" size="small" (click)="remove(p)"><ion-icon slot="icon-only" name="trash-outline"></ion-icon></ion-button>
+              </div>
+            </div>
+          </ion-col>
+        } @empty {
+          <ion-col size="12"><div class="empty"><ion-icon name="ribbon-outline"></ion-icon><h3>Crea tu primer plan</h3><p>Define precio, vigencia, visitas y beneficios.</p>
+            <ion-button class="mt-16" (click)="edit()">Crear plan</ion-button></div></ion-col>
+        }
+      </ion-row>
+    </ion-grid>
+  </div>
+
+  <ion-modal [isOpen]="modal" (didDismiss)="modal = false">
+    <ng-template>
+      <ion-header class="ion-no-border"><ion-toolbar><ion-title>{{ form.id ? 'Editar plan' : 'Nuevo plan' }}</ion-title>
+        <ion-buttons slot="end"><ion-button (click)="modal = false">Cerrar</ion-button></ion-buttons></ion-toolbar></ion-header>
+      <ion-content class="ion-padding">
+        <div class="form-card">
+          <div class="field"><label>Nombre *</label><ion-input [(ngModel)]="form.name" placeholder="Ej. Pro mensual"></ion-input></div>
+          <div class="field"><label>Descripción</label><ion-input [(ngModel)]="form.description"></ion-input></div>
+          <div class="grid-2">
+            <div class="field"><label>Precio (MXN) *</label><ion-input type="number" [(ngModel)]="form.price"></ion-input></div>
+            <div class="field"><label>Vigencia (días) *</label><ion-input type="number" [(ngModel)]="form.duration_days"></ion-input></div>
+            <div class="field"><label>Visitas incluidas</label><ion-input type="number" [(ngModel)]="form.visits_included" placeholder="Vacío = ilimitado"></ion-input></div>
+            <div class="field"><label>% descuento en servicios</label><ion-input type="number" [(ngModel)]="form.discount_percent"></ion-input></div>
+            <div class="field"><label>Multiplicador de puntos</label><ion-input type="number" step="0.5" [(ngModel)]="form.points_multiplier"></ion-input></div>
+          </div>
+          <div class="field">
+            <label>Beneficios (uno por línea)</label>
+            <ion-textarea [(ngModel)]="form.benefits" [autoGrow]="true" rows="4" placeholder="Acceso ilimitado&#10;Clases grupales"></ion-textarea>
+          </div>
+          <div class="field">
+            <label>Color del plan</label>
+            <div class="row" style="flex-wrap: wrap; gap: 10px">
+              @for (c of colors; track c) {
+                <div (click)="form.color = c" [style.background]="c"
+                  style="width: 36px; height: 36px; border-radius: 12px; cursor: pointer"
+                  [style.box-shadow]="form.color === c ? '0 0 0 3px #fff, 0 0 0 5px ' + c : null"></div>
+              }
+            </div>
+          </div>
+        </div>
+        <ion-button class="big" expand="block" (click)="save()">Guardar plan</ion-button>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

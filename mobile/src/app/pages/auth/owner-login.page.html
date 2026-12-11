@@ -1,0 +1,43 @@
+<ion-header class="ion-no-border" translucent>
+  <ion-toolbar style="--background: transparent">
+    <ion-buttons slot="start"><ion-back-button defaultHref="/"></ion-back-button></ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="auth-bg" [fullscreen]="true">
+  <div class="auth-wrap">
+    <div class="logo-mark mb-16"><ion-icon name="storefront"></ion-icon></div>
+    <h1>Panel del negocio</h1>
+    <p class="muted mt-8">Inicia sesión para administrar tu marca, agenda y membresías.</p>
+
+    <form class="form-card mt-24" (ngSubmit)="submit()">
+      <div class="field">
+        <label>Correo electrónico</label>
+        <ion-input type="email" name="email" [(ngModel)]="email" placeholder="tu@negocio.com" autocomplete="email">
+          <ion-icon slot="start" name="mail-outline"></ion-icon>
+        </ion-input>
+      </div>
+      <div class="field">
+        <label>Contraseña</label>
+        <ion-input [type]="showPwd ? 'text' : 'password'" name="password" [(ngModel)]="password" placeholder="••••••••">
+          <ion-icon slot="start" name="lock-closed-outline"></ion-icon>
+          <ion-button slot="end" fill="clear" size="small" (click)="showPwd = !showPwd">
+            <ion-icon slot="icon-only" [name]="showPwd ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+          </ion-button>
+        </ion-input>
+      </div>
+      <ion-button class="big mt-24" expand="block" type="submit" [disabled]="loading">
+        @if (loading) { <ion-spinner name="crescent"></ion-spinner> } @else { Entrar al panel }
+      </ion-button>
+    </form>
+
+    <div class="demo-box" (click)="fillDemo()">
+      <b>Cuenta demo:</b> admin&#64;titangym.com · Admin123* <span class="muted">(toca para llenar)</span>
+    </div>
+
+    <p class="ion-text-center mt-24">
+      ¿Aún no tienes tu negocio en Membrix?<br />
+      <a routerLink="/owner/register" class="bold" style="color: var(--ion-color-primary)">Crear mi negocio gratis</a>
+    </p>
+  </div>
+</ion-content>

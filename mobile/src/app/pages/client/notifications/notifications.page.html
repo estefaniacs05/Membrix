@@ -1,0 +1,36 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Notificaciones</ion-title>
+    <ion-buttons slot="end">
+      @if (unreadCount) { <ion-button (click)="readAll()">Marcar leídas</ion-button> }
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="load($event)"><ion-refresher-content></ion-refresher-content></ion-refresher>
+  <div style="max-width: 560px; margin: 0 auto">
+    @for (n of items; track n.id) {
+      <div class="card notif" [class.unread]="!n.read_at" (click)="read(n)">
+        <div class="row" style="align-items:flex-start">
+          <div class="icon-box" [style.background]="meta[n.type].color + '1a'" [style.color]="meta[n.type].color">
+            <ion-icon [name]="meta[n.type].icon"></ion-icon>
+          </div>
+          <div class="grow">
+            <div class="row between">
+              <span class="xs bold" [style.color]="meta[n.type].color">{{ meta[n.type].label | uppercase }}</span>
+              <span class="xs muted">{{ n.created_at | sqlDate | date: 'd MMM, HH:mm' }}</span>
+            </div>
+            <b class="mt-8" style="display:block">{{ n.title }}</b>
+            <p class="small muted">{{ n.body }}</p>
+          </div>
+          @if (!n.read_at) { <span class="dot"></span> }
+        </div>
+      </div>
+    } @empty {
+      @if (!loading) {
+        <div class="empty"><ion-icon name="notifications-off-outline"></ion-icon><h3>Todo al día</h3><p>Aquí verás confirmaciones, recordatorios y promociones.</p></div>
+      }
+    }
+  </div>
+</ion-content>

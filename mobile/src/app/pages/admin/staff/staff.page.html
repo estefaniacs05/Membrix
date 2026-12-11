@@ -1,0 +1,78 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>Personal</ion-title>
+    <ion-buttons slot="end"><ion-button (click)="edit()"><ion-icon slot="start" name="person-add-outline"></ion-icon>Agregar</ion-button></ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="wrap-page">
+    <ion-grid class="ion-no-padding">
+      <ion-row>
+        @for (s of staff; track s.id) {
+          <ion-col size="12" sizeMd="6" sizeXl="4" style="padding: 0 6px">
+            <div class="card">
+              <div class="row">
+                <div class="avatar lg" [style.background]="s.color">{{ s.name | initials }}</div>
+                <div class="grow">
+                  <h3 style="font-size:17px">{{ s.name }}</h3>
+                  <p class="small muted">{{ s.specialty || 'Sin especialidad' }}</p>
+                  <span class="badge neutral mt-8">{{ s.today_count }} citas hoy</span>
+                </div>
+              </div>
+              <div class="mt-16" style="display:flex; flex-wrap:wrap; gap:6px">
+                @for (n of serviceNames(s); track n) { <span class="badge confirmed">{{ n }}</span> }
+                @if (!serviceNames(s).length) { <span class="xs muted">Atiende todos los servicios</span> }
+              </div>
+              <div class="row mt-16">
+                @if (s.phone) { <ion-button fill="outline" size="small" [href]="'tel:' + s.phone"><ion-icon slot="icon-only" name="call-outline"></ion-icon></ion-button> }
+                <ion-button class="grow" fill="outline" size="small" (click)="edit(s)">Editar</ion-button>
+                <ion-button fill="clear" color="danger" size="small" (click)="remove(s)"><ion-icon slot="icon-only" name="trash-outline"></ion-icon></ion-button>
+              </div>
+            </div>
+          </ion-col>
+        } @empty {
+          <ion-col size="12"><div class="empty"><ion-icon name="id-card-outline"></ion-icon><h3>Sin personal</h3><p>Agrega a tu equipo para asignarles citas.</p></div></ion-col>
+        }
+      </ion-row>
+    </ion-grid>
+  </div>
+
+  <ion-modal [isOpen]="modal" (didDismiss)="modal = false">
+    <ng-template>
+      <ion-header class="ion-no-border"><ion-toolbar><ion-title>{{ form.id ? 'Editar' : 'Nuevo' }} profesional</ion-title>
+        <ion-buttons slot="end"><ion-button (click)="modal = false">Cerrar</ion-button></ion-buttons></ion-toolbar></ion-header>
+      <ion-content class="ion-padding">
+        <div class="form-card">
+          <div class="field"><label>Nombre *</label><ion-input [(ngModel)]="form.name"></ion-input></div>
+          <div class="field"><label>Especialidad</label><ion-input [(ngModel)]="form.specialty" placeholder="Ej. Coach de fuerza"></ion-input></div>
+          <div class="grid-2">
+            <div class="field"><label>Correo</label><ion-input type="email" [(ngModel)]="form.email"></ion-input></div>
+            <div class="field"><label>Teléfono</label><ion-input type="tel" [(ngModel)]="form.phone"></ion-input></div>
+          </div>
+          <div class="field">
+            <label>Color en agenda</label>
+            <div class="row" style="flex-wrap: wrap; gap: 10px">
+              @for (c of colors; track c) {
+                <div (click)="form.color = c" [style.background]="c" style="width:34px;height:34px;border-radius:11px;cursor:pointer"
+                  [style.box-shadow]="form.color === c ? '0 0 0 3px #fff, 0 0 0 5px ' + c : null"></div>
+              }
+            </div>
+          </div>
+          <div class="field">
+            <label>Servicios que atiende</label>
+            @for (sv of services; track sv.id) {
+              <div class="option" style="padding: 10px 12px; margin-bottom: 8px" [class.selected]="form.service_ids?.includes(sv.id)" (click)="toggle(sv.id)">
+                <ion-icon [name]="sv.icon"></ion-icon>
+                <span class="grow">{{ sv.name }}</span>
+                <ion-icon [name]="form.service_ids?.includes(sv.id) ? 'checkmark-circle' : 'ellipse-outline'" color="primary"></ion-icon>
+              </div>
+            }
+          </div>
+        </div>
+        <ion-button class="big" expand="block" (click)="save()">Guardar</ion-button>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

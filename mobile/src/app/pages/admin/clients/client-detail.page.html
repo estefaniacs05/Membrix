@@ -1,0 +1,141 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/admin/clientes"></ion-back-button></ion-buttons>
+    <ion-title>Cliente</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (data) {
+    <div class="wrap-page" style="max-width: 760px">
+      <div class="card row">
+        <div class="avatar lg">{{ data.client.name | initials }}</div>
+        <div class="grow">
+          <h2>{{ data.client.name }}</h2>
+          <p class="small muted">{{ data.client.email }}</p>
+          @if (data.client.phone) { <p class="small muted">{{ data.client.phone }}</p> }
+        </div>
+        <div class="ion-text-center" style="background: rgba(var(--ion-color-tertiary-rgb), .14); padding: 10px 14px; border-radius: 14px">
+          <b style="font-size:20px">{{ data.client.points }}</b>
+          <p class="xs bold">puntos</p>
+        </div>
+      </div>
+
+      @if (active; as m) {
+        <div class="member-card" [style.--plan-color]="m.plan_color">
+          <div class="row between" style="position:relative; z-index:1">
+            <span class="chip">MEMBRESÍA ACTIVA</span>
+            <span class="chip">{{ m.days_left }} días</span>
+          </div>
+          <div class="plan" style="position:relative; z-index:1">{{ m.plan_name }}</div>
+          <div class="meta">
+            <div>Inicio<b>{{ m.start_date | sqlDate | date: 'd MMM y' }}</b></div>
+            <div>Vence<b>{{ m.end_date | sqlDate | date: 'd MMM y' }}</b></div>
+            <div>Visitas<b>{{ m.visits_used }}{{ m.visits_included ? ' / ' + m.visits_included : ' · ∞' }}</b></div>
+          </div>
+        </div>
+      } @else {
+        <div class="member-card empty">
+          <span class="chip" style="align-self:flex-start">SIN MEMBRESÍA VIGENTE</span>
+          <div class="plan">Asigna un plan</div>
+          <p class="small" style="opacity:.8">El cliente no tiene membresía activa.</p>
+        </div>
+      }
+
+      <div class="grid-2 mt-16">
+        <ion-button expand="block" (click)="openAssign()"><ion-icon slot="start" name="refresh-circle-outline"></ion-icon>{{ active ? 'Renovar' : 'Asignar plan' }}</ion-button>
+        <ion-button expand="block" fill="outline" (click)="checkin()" [disabled]="!active"><ion-icon slot="start" name="enter-outline"></ion-icon>Check-in</ion-button>
+      </div>
+      <ion-button expand="block" fill="clear" color="tertiary" (click)="redeem()"><ion-icon slot="start" name="gift-outline"></ion-icon>Canjear puntos</ion-button>
+
+      <ion-segment [(ngModel)]="tab" class="mt-16">
+        <ion-segment-button value="memberships">Membresías</ion-segment-button>
+        <ion-segment-button value="appointments">Citas</ion-segment-button>
+        <ion-segment-button value="visits">Visitas</ion-segment-button>
+        <ion-segment-button value="payments">Pagos</ion-segment-button>
+      </ion-segment>
+
+      <div class="card mt-16">
+        @switch (tab) {
+          @case ('memberships') {
+            @for (m of data.memberships; track m.id) {
+              <div class="list-item">
+                <div class="icon-box" [style.color]="m.plan_color" [style.background]="m.plan_color + '1f'"><ion-icon name="ribbon"></ion-icon></div>
+                <div class="grow">
+                  <div class="title">{{ m.plan_name }}</div>
+                  <div class="sub">{{ m.start_date | sqlDate | date: 'd MMM' }} → {{ m.end_date | sqlDate | date: 'd MMM y' }} · {{ m.visits_used }} visitas</div>
+                </div>
+                <span class="badge {{ m.status }}">{{ m.status | statusLabel }}</span>
+                @if (m.status === 'active' || m.status === 'scheduled') {
+                  <ion-button fill="clear" color="danger" size="small" (click)="cancel(m)"><ion-icon slot="icon-only" name="close-circle-outline"></ion-icon></ion-button>
+                }
+              </div>
+            } @empty { <div class="empty"><p>Sin historial de membresías</p></div> }
+          }
+          @case ('appointments') {
+            @for (a of data.appointments; track a.id) {
+              <div class="list-item">
+                <div class="grow">
+                  <div class="title">{{ a.service_name }}</div>
+                  <div class="sub">{{ a.start_at | sqlDate | date: "EEE d MMM, HH:mm" }} · {{ a.staff_name || 'Sin asignar' }}</div>
+                </div>
+                <span class="badge {{ a.status }}">{{ a.status | statusLabel }}</span>
+              </div>
+            } @empty { <div class="empty"><p>Sin citas</p></div> }
+          }
+          @case ('visits') {
+            @for (v of data.visits; track v.id) {
+              <div class="list-item">
+                <div class="icon-box"><ion-icon name="footsteps-outline"></ion-icon></div>
+                <div class="grow"><div class="title">{{ v.description }}</div><div class="sub">{{ v.visited_at | sqlDate | date: 'd MMM y, HH:mm' }}</div></div>
+                <b class="small" style="color: var(--ion-color-success)">+{{ v.points_earned }} pts</b>
+              </div>
+            } @empty { <div class="empty"><p>Sin visitas registradas</p></div> }
+          }
+          @case ('payments') {
+            @for (p of data.payments; track p.id) {
+              <div class="list-item">
+                <div class="icon-box" style="background:#d1fae5; color:#059669"><ion-icon name="cash-outline"></ion-icon></div>
+                <div class="grow"><div class="title">{{ p.concept }}</div><div class="sub">{{ p.created_at | sqlDate | date: 'd MMM y' }} · {{ p.method }}</div></div>
+                <b>{{ p.amount | currency: 'MXN' : 'symbol-narrow' }}</b>
+              </div>
+            } @empty { <div class="empty"><p>Sin pagos</p></div> }
+          }
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="ion-text-center ion-padding"><ion-spinner name="crescent"></ion-spinner></div>
+  }
+
+  <ion-modal [isOpen]="planModal" (didDismiss)="planModal = false">
+    <ng-template>
+      <ion-header class="ion-no-border"><ion-toolbar><ion-title>{{ active ? 'Renovar membresía' : 'Asignar membresía' }}</ion-title>
+        <ion-buttons slot="end"><ion-button (click)="planModal = false">Cerrar</ion-button></ion-buttons></ion-toolbar></ion-header>
+      <ion-content class="ion-padding">
+        @if (active) {
+          <div class="demo-box mb-16">La nueva membresía iniciará automáticamente cuando venza el plan actual ({{ active.end_date | sqlDate | date: 'd MMM y' }}), sin perder días.</div>
+        }
+        @for (p of plans; track p.id) {
+          <div class="option" [class.selected]="selectedPlan === p.id" (click)="selectedPlan = p.id">
+            <div class="icon-box" [style.color]="p.color" [style.background]="p.color + '1f'"><ion-icon name="ribbon"></ion-icon></div>
+            <div class="grow">
+              <b>{{ p.name }}</b>
+              <p class="small muted">{{ p.duration_days }} días · {{ p.visits_included ? p.visits_included + ' visitas' : 'Ilimitado' }}{{ p.discount_percent ? ' · ' + p.discount_percent + '% desc.' : '' }}</p>
+            </div>
+            <b>{{ p.price | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</b>
+          </div>
+        }
+        <div class="field">
+          <label>Método de pago</label>
+          <ion-select [(ngModel)]="method" interface="popover">
+            <ion-select-option value="efectivo">Efectivo</ion-select-option>
+            <ion-select-option value="tarjeta">Tarjeta</ion-select-option>
+            <ion-select-option value="transferencia">Transferencia</ion-select-option>
+          </ion-select>
+        </div>
+        <ion-button class="big mt-24" expand="block" (click)="assign()" [disabled]="!selectedPlan">Confirmar y registrar pago</ion-button>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

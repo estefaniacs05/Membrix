@@ -1,0 +1,24 @@
+cat > .gitignore << 'EOF'
+# Dependencias
+node_modules/
+
+# Compilados
+dist/
+www/
+.angular/
+platforms/
+plugins/
+
+# Secretos
+.env
+.env.*
+
+# Sistema y editor
+.DS_Store
+Thumbs.db
+.idea/
+*.log
+
+# Archivos subidos
+uploads/
+EOF

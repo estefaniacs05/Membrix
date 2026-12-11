@@ -1,0 +1,96 @@
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="load($event)"><ion-refresher-content></ion-refresher-content></ion-refresher>
+
+  <div class="hero" style="padding-top: calc(env(safe-area-inset-top) + 10px)">
+    <div class="row between" style="position:relative; z-index:1">
+      <ion-menu-button style="--color:#fff"></ion-menu-button>
+      <span class="small" style="opacity:.85">{{ today | date: "EEEE d 'de' MMMM" }}</span>
+    </div>
+    <div class="wrap-page" style="position:relative; z-index:1">
+      <p class="mt-16">{{ greeting }}, {{ auth.user()?.name?.split(' ')?.[0] }} 👋</p>
+      <h1>{{ auth.tenant()?.name }}</h1>
+    </div>
+  </div>
+
+  <div class="hero-overlap wrap-page">
+    <div class="stat-grid">
+      <div class="stat">
+        <div class="ico"><ion-icon name="people"></ion-icon></div>
+        <div class="value">{{ data?.stats?.clients ?? '—' }}</div>
+        <div class="label">Clientes</div>
+      </div>
+      <div class="stat">
+        <div class="ico c2"><ion-icon name="card"></ion-icon></div>
+        <div class="value">{{ data?.stats?.active_memberships ?? '—' }}</div>
+        <div class="label">Membresías activas</div>
+      </div>
+      <div class="stat">
+        <div class="ico c4"><ion-icon name="calendar"></ion-icon></div>
+        <div class="value">{{ data?.stats?.today_appointments ?? '—' }}</div>
+        <div class="label">Citas hoy · {{ data?.stats?.pending_appointments ?? 0 }} pendientes</div>
+      </div>
+      <div class="stat">
+        <div class="ico c3"><ion-icon name="cash"></ion-icon></div>
+        <div class="value">{{ (data?.stats?.month_revenue ?? 0) | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</div>
+        <div class="label">Ingresos del mes</div>
+      </div>
+    </div>
+
+    <ion-grid class="ion-no-padding mt-8">
+      <ion-row>
+        <ion-col size="12" sizeLg="7" style="padding-right: 6px">
+          <div class="section-title">Próximas citas <a routerLink="/admin/agenda">Ver agenda</a></div>
+          <div class="card">
+            @for (a of data?.upcoming; track a.id) {
+              <div class="list-item">
+                <div class="avatar sm">{{ a.client_name | initials }}</div>
+                <div class="grow">
+                  <div class="title">{{ a.client_name }}</div>
+                  <div class="sub">{{ a.service_name }} · {{ a.staff_name || 'Sin asignar' }}</div>
+                </div>
+                <div class="ion-text-end">
+                  <b class="small">{{ a.start_at | sqlDate | date: 'EEE d, HH:mm' }}</b><br />
+                  <span class="badge {{ a.status }} mt-8">{{ a.status | statusLabel }}</span>
+                </div>
+              </div>
+            } @empty {
+              <div class="empty"><ion-icon name="calendar-clear-outline"></ion-icon><h3>Sin citas próximas</h3></div>
+            }
+          </div>
+        </ion-col>
+
+        <ion-col size="12" sizeLg="5" style="padding-left: 6px">
+          <div class="section-title">Citas últimos 7 días</div>
+          <div class="card">
+            <div class="chart">
+              @for (d of week; track $index) {
+                <div class="bar-col">
+                  <span class="xs bold">{{ d.total }}</span>
+                  <div class="bar" [class.today]="d.today" [style.height.%]="d.pct"></div>
+                  <span class="xs muted">{{ d.label }}</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="section-title">Por vencer (7 días) <a routerLink="/admin/membresias">Ver todas</a></div>
+          <div class="card">
+            @for (m of data?.expiring; track m.id) {
+              <div class="list-item" [routerLink]="['/admin/clientes', m.user_id]" style="cursor:pointer">
+                <div class="icon-box" style="background:#fef3c7; color:#d97706"><ion-icon name="alarm-outline"></ion-icon></div>
+                <div class="grow">
+                  <div class="title">{{ m.client_name }}</div>
+                  <div class="sub">Plan {{ m.plan_name }}</div>
+                </div>
+                <span class="badge pending">{{ m.days_left === 0 ? 'Hoy' : m.days_left + ' días' }}</span>
+              </div>
+            } @empty {
+              <div class="empty" style="padding:20px"><p>Ninguna membresía por vencer 🎉</p></div>
+            }
+          </div>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+</ion-content>
+

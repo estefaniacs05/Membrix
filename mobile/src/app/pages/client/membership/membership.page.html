@@ -1,0 +1,113 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar><ion-title>Mi membresía</ion-title></ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="load($event)"><ion-refresher-content></ion-refresher-content></ion-refresher>
+  @if (data) {
+    <div style="max-width: 560px; margin: 0 auto">
+      <!-- Credencial digital -->
+      @if (data.current; as m) {
+        <div class="member-card" [style.--plan-color]="m.plan_color">
+          <div class="row between" style="position:relative; z-index:1">
+            <span class="chip">{{ auth.tenant()?.name }}</span>
+            <span class="badge active">Activa</span>
+          </div>
+          <div style="position:relative; z-index:1">
+            <p class="xs" style="opacity:.8">PLAN</p>
+            <div class="plan">{{ m.plan_name }}</div>
+            <p class="small" style="opacity:.9">{{ auth.user()?.name }} · #{{ (auth.user()?.id ?? 0) + 10000 }}</p>
+          </div>
+          <div class="meta">
+            <div>Desde<b>{{ m.start_date | sqlDate | date: 'd MMM y' }}</b></div>
+            <div>Hasta<b>{{ m.end_date | sqlDate | date: 'd MMM y' }}</b></div>
+          </div>
+        </div>
+
+        <div class="card mt-16">
+          <div class="row between small"><b>Vigencia</b><span class="muted">{{ m.days_left }} de {{ m.duration_days }} días</span></div>
+          <div class="progress mt-8"><div [style.width.%]="timePct"></div></div>
+          <div class="row between small mt-16"><b>Visitas usadas</b><span class="muted">{{ m.visits_used }}{{ m.visits_included ? ' de ' + m.visits_included : ' · ilimitadas' }}</span></div>
+          <div class="progress mt-8"><div [style.width.%]="visitsPct"></div></div>
+          @if (data.upcoming) {
+            <div class="demo-box mt-16">🔄 Renovación programada: plan <b>{{ data.upcoming.plan_name }}</b> a partir del {{ data.upcoming.start_date | sqlDate | date: "d 'de' MMMM" }}.</div>
+          }
+        </div>
+
+        <div class="card">
+          <b>Tus beneficios</b>
+          @for (b of benefits(m.benefits); track $index) {
+            <p class="small mt-8"><ion-icon name="checkmark-circle" color="success" style="vertical-align: -3px"></ion-icon> {{ b }}</p>
+          }
+        </div>
+      } @else {
+        <div class="member-card empty">
+          <span class="chip" style="align-self:flex-start; position:relative; z-index:1">SIN MEMBRESÍA ACTIVA</span>
+          <div style="position:relative; z-index:1"><div class="plan">Elige un plan</div>
+            <p class="small" style="opacity:.8">Solicítalo en recepción o contacta al negocio{{ auth.tenant()?.phone ? ' al ' + auth.tenant()?.phone : '' }}.</p></div>
+        </div>
+      }
+
+      <!-- Puntos -->
+      <div class="card points">
+        <div class="row">
+          <div class="medal">🏆</div>
+          <div class="grow">
+            <p class="xs bold muted">NIVEL {{ data.level | uppercase }}</p>
+            <h2>{{ data.points }} <span class="small muted">puntos</span></h2>
+          </div>
+        </div>
+        <div class="progress mt-16"><div [style.width.%]="levelPct"></div></div>
+        <p class="xs muted mt-8">
+          @if (data.nextLevel) { Te faltan <b>{{ data.nextLevel - data.points }}</b> puntos para el siguiente nivel. } @else { ¡Estás en el nivel máximo! }
+          Canjea tus puntos en recepción por recompensas.
+        </p>
+      </div>
+
+      <ion-segment [(ngModel)]="tab">
+        <ion-segment-button value="visits">Visitas</ion-segment-button>
+        <ion-segment-button value="history">Membresías</ion-segment-button>
+        <ion-segment-button value="plans">Planes</ion-segment-button>
+      </ion-segment>
+
+      <div class="card mt-16">
+        @switch (tab) {
+          @case ('visits') {
+            @for (v of data.visits; track v.id) {
+              <div class="list-item">
+                <div class="icon-box"><ion-icon name="footsteps-outline"></ion-icon></div>
+                <div class="grow"><div class="title">{{ v.description }}</div><div class="sub">{{ v.visited_at | sqlDate | date: "EEE d MMM y, HH:mm" }}</div></div>
+                <b class="small" style="color: var(--ion-color-success)">+{{ v.points_earned }}</b>
+              </div>
+            } @empty { <div class="empty"><ion-icon name="footsteps-outline"></ion-icon><p>Aún no registras visitas</p></div> }
+          }
+          @case ('history') {
+            @for (h of data.history; track h.id) {
+              <div class="list-item">
+                <div class="icon-box" [style.color]="h.plan_color" [style.background]="h.plan_color + '1f'"><ion-icon name="ribbon"></ion-icon></div>
+                <div class="grow"><div class="title">{{ h.plan_name }}</div><div class="sub">{{ h.start_date | sqlDate | date: 'd MMM y' }} → {{ h.end_date | sqlDate | date: 'd MMM y' }}</div></div>
+                <span class="badge {{ h.status }}">{{ h.status | statusLabel }}</span>
+              </div>
+            } @empty { <div class="empty"><p>Sin historial</p></div> }
+          }
+          @case ('plans') {
+            @for (p of data.plans; track p.id) {
+              <div class="list-item" style="align-items:flex-start">
+                <div class="icon-box" [style.color]="p.color" [style.background]="p.color + '1f'"><ion-icon name="ribbon"></ion-icon></div>
+                <div class="grow">
+                  <div class="title">{{ p.name }}</div>
+                  <div class="sub">{{ p.duration_days }} días · {{ p.visits_included ? p.visits_included + ' visitas' : 'Ilimitado' }}{{ p.discount_percent ? ' · ' + p.discount_percent + '% desc.' : '' }}</div>
+                  @for (b of benefits(p.benefits); track $index) { <p class="xs muted">• {{ b }}</p> }
+                </div>
+                <b>{{ p.price | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</b>
+              </div>
+            }
+            <p class="xs muted mt-16 ion-text-center">Para contratar o cambiar de plan acude a recepción.</p>
+          }
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="ion-text-center ion-padding"><ion-spinner name="crescent"></ion-spinner></div>
+  }
+</ion-content>

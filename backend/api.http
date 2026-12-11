@@ -1,0 +1,98 @@
+### =====================================================
+###  Pruebas del API Membrix (extensión REST Client de VS Code)
+###  Haz clic en "Send Request" sobre cada petición.
+### =====================================================
+@base = http://localhost:3000/api
+
+### Estado del servidor y de MySQL
+GET {{base}}/health
+
+### -------- AUTENTICACIÓN --------
+
+### Registrar un negocio nuevo (Multi-Tenant)
+POST {{base}}/auth/register-business
+Content-Type: application/json
+
+{
+  "businessName": "Barbería El Clásico",
+  "category": "Barbería",
+  "ownerName": "Pedro Ruiz",
+  "email": "pedro@elclasico.com",
+  "password": "Pedro12345",
+  "phone": "4921234567"
+}
+
+### Login de dueño
+# @name owner
+POST {{base}}/auth/login-owner
+Content-Type: application/json
+
+{ "email": "admin@titangym.com", "password": "Admin123*" }
+
+### Login de cliente (dentro del negocio 1)
+# @name client
+POST {{base}}/auth/login-client
+Content-Type: application/json
+
+{ "tenantId": 1, "email": "cliente@demo.com", "password": "Cliente123*" }
+
+@ownerToken = {{owner.response.body.token}}
+@clientToken = {{client.response.body.token}}
+
+### -------- PÚBLICO --------
+GET {{base}}/public/tenants?q=gym
+
+###
+GET {{base}}/public/tenants/titan-gym
+
+### -------- ADMIN --------
+GET {{base}}/admin/dashboard
+Authorization: Bearer {{ownerToken}}
+
+###
+GET {{base}}/admin/appointments?date=2026-11-09
+Authorization: Bearer {{ownerToken}}
+
+### Confirmar cita (envía notificación al cliente)
+PUT {{base}}/admin/appointments/2
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{ "status": "confirmed" }
+
+### Asignar membresía
+POST {{base}}/admin/memberships
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{ "userId": 4, "planId": 2, "method": "tarjeta" }
+
+### Enviar promoción push a todos los clientes
+POST {{base}}/admin/promotions
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{ "title": "🔥 2x1 en spinning", "body": "Este sábado trae a un amigo gratis." }
+
+### -------- CLIENTE --------
+GET {{base}}/client/home
+Authorization: Bearer {{clientToken}}
+
+### Horarios disponibles
+GET {{base}}/client/availability?serviceId=2&date=2026-11-12
+Authorization: Bearer {{clientToken}}
+
+### Agendar cita
+POST {{base}}/client/appointments
+Authorization: Bearer {{clientToken}}
+Content-Type: application/json
+
+{ "serviceId": 2, "date": "2026-11-12", "time": "18:00", "notes": "Primera clase" }
+
+###
+GET {{base}}/client/membership
+Authorization: Bearer {{clientToken}}
+
+###
+GET {{base}}/client/notifications
+Authorization: Bearer {{clientToken}}

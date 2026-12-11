@@ -1,0 +1,57 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>Membresías</ion-title>
+  </ion-toolbar>
+  <ion-toolbar style="padding: 0 12px">
+    <ion-segment [(ngModel)]="status" (ionChange)="load()" scrollable>
+      <ion-segment-button value="active">Activas</ion-segment-button>
+      <ion-segment-button value="scheduled">Programadas</ion-segment-button>
+      <ion-segment-button value="expired">Vencidas</ion-segment-button>
+      <ion-segment-button value="all">Todas</ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="load($event)"><ion-refresher-content></ion-refresher-content></ion-refresher>
+  <div class="wrap-page">
+    <ion-grid class="ion-no-padding">
+      <ion-row>
+        @for (m of items; track m.id) {
+          <ion-col size="12" sizeMd="6" sizeXl="4" style="padding: 0 6px">
+            <div class="card">
+              <div class="row">
+                <div class="avatar sm" [style.background]="m.plan_color">{{ m.client_name | initials }}</div>
+                <div class="grow">
+                  <a class="title bold" [routerLink]="['/admin/clientes', m.user_id]" style="color:inherit; text-decoration:none">{{ m.client_name }}</a>
+                  <p class="sub small muted">Plan {{ m.plan_name }}</p>
+                </div>
+                <span class="badge {{ m.status }}">{{ m.status | statusLabel }}</span>
+              </div>
+              <div class="row between mt-16 small">
+                <span class="muted">{{ m.start_date | sqlDate | date: 'd MMM' }} → {{ m.end_date | sqlDate | date: 'd MMM y' }}</span>
+                @if (m.status === 'active') {
+                  <b [style.color]="(m.days_left ?? 0) <= 3 ? 'var(--ion-color-danger)' : null">{{ m.days_left }} días</b>
+                }
+              </div>
+              @if (m.status === 'active') {
+                <div class="progress mt-8"><div [style.width.%]="pct(m)"></div></div>
+              }
+              <div class="row between mt-16">
+                <span class="xs muted">Visitas: {{ m.visits_used }}{{ m.visits_included ? ' / ' + m.visits_included : ' (ilimitado)' }}</span>
+                @if (m.status === 'active' || m.status === 'expired') {
+                  <ion-button size="small" fill="outline" (click)="renew(m)"><ion-icon slot="start" name="refresh"></ion-icon>Renovar</ion-button>
+                }
+              </div>
+            </div>
+          </ion-col>
+        } @empty {
+          @if (!loading) {
+            <ion-col size="12"><div class="empty"><ion-icon name="card-outline"></ion-icon><h3>Sin membresías</h3><p>Asigna planes desde el perfil de cada cliente.</p></div></ion-col>
+          }
+        }
+      </ion-row>
+    </ion-grid>
+  </div>
+</ion-content>

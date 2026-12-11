@@ -1,0 +1,33 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>Horarios de atención</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="wrap-page" style="max-width: 720px">
+    <p class="muted small mb-16">Define cuándo pueden agendar tus clientes. Las citas se ofrecen en bloques de 30 minutos dentro de este horario.</p>
+    <div class="card">
+      @for (h of hours; track h.day_of_week) {
+        <div class="list-item" style="flex-wrap: wrap">
+          <div style="width: 110px"><b>{{ days[h.day_of_week] }}</b></div>
+          <ion-toggle [(ngModel)]="h.open" aria-label="Abierto"></ion-toggle>
+          @if (h.open) {
+            <div class="row grow" style="min-width: 220px">
+              <input type="time" class="color-input" style="height: 42px; padding: 0 10px" [(ngModel)]="h.open_time" />
+              <span class="muted">a</span>
+              <input type="time" class="color-input" style="height: 42px; padding: 0 10px" [(ngModel)]="h.close_time" />
+              <ion-button fill="clear" size="small" (click)="copyToAll(h)" title="Copiar a todos"><ion-icon slot="icon-only" name="copy-outline"></ion-icon></ion-button>
+            </div>
+          } @else {
+            <span class="badge cancelled">Cerrado</span>
+          }
+        </div>
+      }
+    </div>
+    <ion-button class="big" expand="block" (click)="save()" [disabled]="saving">
+      <ion-icon slot="start" name="save-outline"></ion-icon>Guardar horarios
+    </ion-button>
+  </div>
+</ion-content>

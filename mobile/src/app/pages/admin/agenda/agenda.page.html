@@ -1,0 +1,83 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>Agenda</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="load()"><ion-icon slot="icon-only" name="refresh-outline"></ion-icon></ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="load($event)"><ion-refresher-content></ion-refresher-content></ion-refresher>
+  <div class="wrap-page">
+    <div class="day-strip">
+      @for (d of days; track d.date) {
+        <div class="day" [class.selected]="d.date === selected" (click)="pick(d.date)">
+          <div class="dow">{{ d.dow }}</div>
+          <div class="num">{{ d.num }}</div>
+          <div class="xs" style="opacity:.7">{{ d.month }}</div>
+        </div>
+      }
+    </div>
+
+    <div class="row mt-8" style="flex-wrap: wrap">
+      <ion-segment [(ngModel)]="filter" scrollable class="grow" style="min-width: 280px">
+        <ion-segment-button value="all">Todas ({{ appointments.length }})</ion-segment-button>
+        <ion-segment-button value="pending">Pendientes ({{ count('pending') }})</ion-segment-button>
+        <ion-segment-button value="confirmed">Confirmadas ({{ count('confirmed') }})</ion-segment-button>
+        <ion-segment-button value="completed">Completadas ({{ count('completed') }})</ion-segment-button>
+      </ion-segment>
+      <ion-select [(ngModel)]="staffFilter" (ionChange)="load()" interface="popover" placeholder="Todo el personal"
+        style="background:#fff; border-radius:12px; padding: 0 12px; min-width: 180px">
+        <ion-select-option value="">Todo el personal</ion-select-option>
+        @for (s of staff; track s.id) { <ion-select-option [value]="s.id">{{ s.name }}</ion-select-option> }
+      </ion-select>
+    </div>
+
+    <div class="mt-16">
+      @if (loading && !appointments.length) {
+        <div class="ion-text-center ion-padding"><ion-spinner name="crescent"></ion-spinner></div>
+      }
+      @for (a of filtered; track a.id) {
+        <div class="timeline-item">
+          <div class="time">{{ a.start_at | sqlDate | date: 'HH:mm' }}</div>
+          <div class="card" [style.--staff-color]="a.staff_color || null">
+            <div class="row between">
+              <div class="row grow">
+                <div class="avatar sm">{{ a.client_name | initials }}</div>
+                <div class="grow">
+                  <b>{{ a.client_name }}</b>
+                  <p class="small muted">{{ a.service_name }} · {{ a.duration_min }} min · {{ a.price | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</p>
+                </div>
+              </div>
+              <span class="badge {{ a.status }}">{{ a.status | statusLabel }}</span>
+            </div>
+            @if (a.notes) { <p class="small mt-8" style="background:#f8fafc; padding:8px 10px; border-radius:10px">📝 {{ a.notes }}</p> }
+            <div class="row mt-16" style="flex-wrap:wrap">
+              <ion-select class="grow" interface="popover" [value]="a.staff_id" (ionChange)="assign(a, $event.detail.value)"
+                placeholder="Asignar personal" style="background:#f4f6fb; border-radius:12px; padding: 0 12px; min-height: 40px">
+                @for (s of staff; track s.id) { <ion-select-option [value]="s.id">{{ s.name }}</ion-select-option> }
+              </ion-select>
+              @if (a.client_phone) {
+                <ion-button fill="outline" size="small" [href]="'tel:' + a.client_phone"><ion-icon slot="icon-only" name="call-outline"></ion-icon></ion-button>
+              }
+              @if (a.status === 'pending') {
+                <ion-button size="small" color="success" (click)="update(a, { status: 'confirmed' })">Confirmar</ion-button>
+              }
+              <ion-button size="small" fill="outline" (click)="changeStatus(a)">Estatus <ion-icon slot="end" name="chevron-down"></ion-icon></ion-button>
+            </div>
+          </div>
+        </div>
+      } @empty {
+        @if (!loading) {
+          <div class="empty">
+            <ion-icon name="calendar-clear-outline"></ion-icon>
+            <h3>No hay citas</h3>
+            <p>No hay citas registradas para este día con el filtro seleccionado.</p>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</ion-content>
